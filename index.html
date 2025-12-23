@@ -1,0 +1,1561 @@
+<!DOCTYPE html>
+<html lang="mn">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Багшийн систем - 74-р сургууль</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9;
+        }
+        
+        .custom-scroll::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+        
+        .custom-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+        
+        .custom-scroll::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        
+        .sidebar-item .tooltip {
+            visibility: hidden;
+            opacity: 0;
+            transition: opacity 0.2s, transform 0.2s;
+            transform: translateX(-10px);
+        }
+        
+        .sidebar-item:hover .tooltip {
+            visibility: visible;
+            opacity: 1;
+            transform: translateX(0);
+        }
+        
+        .modal-enter {
+            animation: modalFadeIn 0.3s ease-out forwards;
+        }
+        
+        @keyframes modalFadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+        
+        .page-section {
+            display: none;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        
+        .page-section.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(5px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .dropdown-enter {
+            transition: all 0.2s ease-out;
+            opacity: 0;
+            transform: translateY(-10px);
+            visibility: hidden;
+        }
+        
+        .dropdown-active {
+            opacity: 1;
+            transform: translateY(0);
+            visibility: visible;
+        }
+    </style>
+</head>
+
+<body class="text-slate-800 antialiased flex h-screen overflow-hidden bg-slate-50">
+
+    <aside class="w-20 bg-[#553ded] text-white flex-shrink-0 flex flex-col items-center py-6 transition-all duration-300 z-30 shadow-2xl">
+        <div onclick="showPage('dashboard')" class="h-16 w-16  flex items-center justify-center mb-8 cursor-pointer ">
+            <img src="https://amjilt.com/assets/lms/images/logo-white.png" alt="">
+        </div>
+        <button onclick="showPage('dashboard')" class="sidebar-item group relative flex items-center justify-center w-full h-12 text-slate-400 hover:text-white hover:bg-white/10 transition mb-2">
+            <i class="fas fa-home text-lg"></i>
+            <span class="tooltip absolute left-16 bg-slate-800 text-white text-xs px-3 py-1.5 rounded-md whitespace-nowrap shadow-xl z-50 font-medium">Нүүр</span>
+        </button>
+        <a href="#" class="sidebar-item group relative flex items-center justify-center w-full h-12 text-slate-500 hover:text-red-400 transition mt-auto">
+            <i class="fas fa-sign-out-alt text-lg"></i>
+            <span class="tooltip absolute left-16 bg-slate-800 text-white text-xs px-3 py-1.5 rounded-md whitespace-nowrap shadow-xl z-50 font-medium">Гарах</span>
+        </a>
+    </aside>
+
+    <main class="flex-1 flex flex-col relative overflow-hidden">
+        <header class="h-20 bg-white/80 backdrop-blur-md border-b border-slate-200 flex justify-between items-center px-6 z-20 sticky top-0">
+            <div class="flex flex-col justify-center">
+                <h1 class="text-lg font-bold text-slate-800 flex items-center gap-2">Оройн мэнд, Багшаа! <span class="text-xl">👋</span></h1>
+                <p class="text-slate-500 text-xs font-medium flex items-center gap-1.5 mt-0.5"><i class="far fa-clock text-indigo-500"></i><span id="current-full-date">...</span></p>
+            </div>
+            <div class="flex items-center gap-6">
+                <div class="hidden md:flex items-center gap-2 bg-slate-50 p-1 rounded-lg border border-slate-200">
+                    <button class="px-3 py-1 text-[10px] font-bold bg-white text-indigo-600 rounded shadow-sm border border-slate-100">2-р улирал</button>
+                    <button class="px-3 py-1 text-[10px] font-bold text-slate-500 hover:text-slate-700">14-р 7 хоног</button>
+                </div>
+                <div class="h-8 w-px bg-slate-200/80 hidden md:block"></div>
+                <button class="group relative w-10 h-10 flex items-center justify-center rounded-full bg-white border border-slate-200 text-slate-500 hover:text-indigo-600 hover:border-indigo-100 hover:bg-indigo-50 transition-all duration-300 shadow-sm hover:shadow-md">
+                    <i class="far fa-bell text-lg group-hover:animate-swing"></i>
+                    <span class="absolute top-2.5 right-2.5 flex h-2.5 w-2.5"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span><span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-red-500 border-2 border-white"></span></span>
+                </button>
+                <div class="relative">
+                    <button onclick="toggleProfileDropdown()" class="flex items-center gap-3 pl-1 pr-2 py-1 rounded-full hover:bg-slate-100/80 transition-all duration-200 group select-none focus:outline-none focus:ring-2 focus:ring-indigo-100 border border-transparent hover:border-slate-200">
+                        <div class="text-right hidden md:block leading-tight mr-1"><p class="text-sm font-bold text-slate-700 group-hover:text-indigo-700 transition">Б. Цогтбаяр</p><p class="text-[10px] text-slate-400 font-bold uppercase tracking-wider group-hover:text-slate-500">Багш</p></div>
+                        <div class="relative"><img src="https://ui-avatars.com/api/?name=Tsogt+Bayar&background=6366f1&color=fff" class="h-10 w-10 rounded-full ring-2 ring-white shadow-sm group-hover:ring-indigo-200 transition object-cover"><div class="absolute bottom-0 right-0 w-3 h-3 bg-green-500 border-2 border-white rounded-full"></div></div>
+                        <div class="w-6 h-6 rounded-full bg-slate-50 flex items-center justify-center text-slate-400 group-hover:bg-white group-hover:text-indigo-500 transition shadow-sm"><i class="fas fa-chevron-down text-[10px]"></i></div>
+                    </button>
+                    <div id="profileDropdown" class="dropdown-enter absolute right-0 top-full mt-3 w-64 bg-white rounded-2xl shadow-2xl border border-slate-100 p-2 z-50 transform origin-top-right">
+                        <div class="px-4 py-3 border-b border-slate-50 mb-1 bg-slate-50/50 rounded-t-xl">
+                            <p class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Тавтай морил</p>
+                            <p class="text-sm font-bold text-slate-800 truncate">tsogtbayar@school74.edu.mn</p>
+                        </div>
+                        <div class="space-y-1 mt-1">
+                            <a href="#" onclick="showPage('profile'); toggleProfileDropdown();" class="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-indigo-50 text-sm font-medium text-slate-600 hover:text-indigo-700 transition group">
+                                <div class="w-8 h-8 rounded-lg bg-slate-100 text-slate-500 group-hover:bg-white group-hover:text-indigo-600 flex items-center justify-center transition shadow-sm"><i class="far fa-user text-xs"></i></div>Хувийн мэдээлэл</a>
+                        </div>
+                        <div class="h-px bg-slate-100 my-2 mx-3"></div>
+                        <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-red-50 text-sm font-bold text-slate-600 hover:text-red-600 transition group">
+                            <div class="w-8 h-8 rounded-lg bg-slate-100 text-slate-500 group-hover:bg-white group-hover:text-red-500 flex items-center justify-center transition shadow-sm"><i class="fas fa-sign-out-alt text-xs"></i></div>Гарах</a>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <div class="flex-1 overflow-y-auto custom-scroll p-6 lg:p-8">
+            <div class="max-w-[1700px] mx-auto">
+
+                <div id="dashboard-view" class="page-section active">
+                    <div class="grid grid-cols-1 xl:grid-cols-12 gap-8">
+
+                        <div class="xl:col-span-8 space-y-6">
+
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                                <div onclick="openClassDetail('6A')" class="cursor-pointer bg-gradient-to-br from-indigo-600 to-violet-600 rounded-2xl p-6 text-white shadow-lg shadow-indigo-200 relative overflow-hidden group hover:-translate-y-1 transition duration-300">
+                                    <div class="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full blur-2xl -mr-10 -mt-10 transition group-hover:scale-125"></div>
+                                    <div class="flex justify-between relative z-10">
+                                        <div>
+                                            <p class="text-indigo-100 text-xs font-bold uppercase tracking-wider mb-1">Даасан анги</p>
+                                            <h3 class="text-4xl font-extrabold">6A</h3>
+                                            <div class="mt-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/20 text-xs font-medium backdrop-blur-sm"><i class="fas fa-user-graduate text-[10px]"></i> 32 Сурагч</div>
+                                        </div>
+                                        <div class="bg-white/20 w-12 h-12 rounded-xl flex items-center justify-center backdrop-blur-sm shadow-inner"><i class="fas fa-users text-xl"></i></div>
+                                    </div>
+                                    <div class="absolute bottom-4 right-6 opacity-0 group-hover:opacity-100 transition-opacity text-xs font-bold bg-white/20 px-2 py-1 rounded backdrop-blur">Дэлгэрэнгүй <i class="fas fa-arrow-right ml-1"></i></div>
+                                </div>
+                                <div class="bg-gradient-to-br from-emerald-500 to-teal-600 rounded-2xl p-6 text-white shadow-lg shadow-emerald-200 relative overflow-hidden group hover:-translate-y-1 transition duration-300">
+                                    <div class="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full blur-2xl -mr-10 -mt-10 transition group-hover:scale-125"></div>
+                                    <div class="flex justify-between relative z-10">
+                                        <div>
+                                            <p class="text-emerald-100 text-xs font-bold uppercase tracking-wider mb-1">Хөтөлбөр хичээл</p>
+                                            <h3 class="text-4xl font-extrabold">4</h3>
+                                            <div class="mt-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/20 text-xs font-medium backdrop-blur-sm"><i class="fas fa-check text-[10px]"></i> Идэвхтэй 3</div>
+                                        </div>
+                                        <div class="bg-white/20 w-12 h-12 rounded-xl flex items-center justify-center backdrop-blur-sm shadow-inner"><i class="fas fa-book text-xl"></i></div>
+                                    </div>
+                                </div>
+                                <div class="bg-gradient-to-br from-amber-400 to-orange-500 rounded-2xl p-6 text-white shadow-lg shadow-orange-200 relative overflow-hidden group hover:-translate-y-1 transition duration-300">
+                                    <div class="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full blur-2xl -mr-10 -mt-10 transition group-hover:scale-125"></div>
+                                    <div class="flex justify-between relative z-10">
+                                        <div>
+                                            <p class="text-orange-100 text-xs font-bold uppercase tracking-wider mb-1">Ирцийн дундаж</p>
+                                            <h3 class="text-4xl font-extrabold">92%</h3>
+                                            <div class="mt-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/20 text-xs font-medium backdrop-blur-sm"><i class="fas fa-arrow-up text-[10px]"></i> Өмнөхөөс +2%</div>
+                                        </div>
+                                        <div class="bg-white/20 w-12 h-12 rounded-xl flex items-center justify-center backdrop-blur-sm shadow-inner"><i class="fas fa-chart-pie text-xl"></i></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+                                <div class="flex justify-between items-center mb-4">
+                                    <h3 class="font-bold text-slate-800 flex items-center gap-2"><i class="fas fa-user-check text-indigo-600"></i> 6A Ангийн өнөөдрийн ирц</h3>
+                                    <span class="text-xs font-bold text-slate-500 bg-slate-50 px-2 py-1 rounded border border-slate-100">2025-12-12</span>
+                                </div>
+                                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                                    <div class="bg-green-50/50 p-3 rounded-xl border border-green-100 flex items-center gap-3">
+                                        <div class="w-10 h-10 rounded-full bg-white text-green-600 flex items-center justify-center shadow-sm border border-green-50 shrink-0"><i class="fas fa-check"></i></div>
+                                        <div>
+                                            <p class="text-[10px] text-green-600 font-bold uppercase tracking-wider">Ирсэн</p>
+                                            <p class="text-xl font-extrabold text-slate-700">28</p>
+                                        </div>
+                                    </div>
+                                    <div class="bg-red-50/50 p-3 rounded-xl border border-red-100 flex items-center gap-3">
+                                        <div class="w-10 h-10 rounded-full bg-white text-red-600 flex items-center justify-center shadow-sm border border-red-50 shrink-0"><i class="fas fa-times"></i></div>
+                                        <div>
+                                            <p class="text-[10px] text-red-600 font-bold uppercase tracking-wider">Тасалсан</p>
+                                            <p class="text-xl font-extrabold text-slate-700">2</p>
+                                        </div>
+                                    </div>
+                                    <div class="bg-orange-50/50 p-3 rounded-xl border border-orange-100 flex items-center gap-3">
+                                        <div class="w-10 h-10 rounded-full bg-white text-orange-500 flex items-center justify-center shadow-sm border border-orange-50 shrink-0"><i class="fas fa-thermometer-half"></i></div>
+                                        <div>
+                                            <p class="text-[10px] text-orange-600 font-bold uppercase tracking-wider">Өвчтэй</p>
+                                            <p class="text-xl font-extrabold text-slate-700">1</p>
+                                        </div>
+                                    </div>
+                                    <div class="bg-blue-50/50 p-3 rounded-xl border border-blue-100 flex items-center gap-3">
+                                        <div class="w-10 h-10 rounded-full bg-white text-blue-600 flex items-center justify-center shadow-sm border border-blue-50 shrink-0"><i class="far fa-clock"></i></div>
+                                        <div>
+                                            <p class="text-[10px] text-blue-600 font-bold uppercase tracking-wider">Чөлөөтэй</p>
+                                            <p class="text-xl font-extrabold text-slate-700">1</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                                <div class="p-5 border-b border-slate-100 flex flex-wrap gap-4 justify-between items-center bg-slate-50/50">
+                                    <h3 class="font-bold text-slate-800 text-lg flex items-center gap-3"><span class="w-1 h-6 bg-indigo-500 rounded-full"></span>Ээлжит хичээл</h3>
+                                    <div class="flex items-center gap-3">
+                                        <span class="text-xs font-bold text-slate-400 uppercase tracking-wide">Улирал:</span>
+                                        <div class="relative">
+                                            <select class="appearance-none bg-white border border-slate-200 text-sm font-semibold text-slate-600 rounded-lg px-4 py-2 pr-8 focus:ring-2 focus:ring-indigo-100 focus:border-indigo-300 outline-none transition shadow-sm cursor-pointer hover:border-slate-300"><option>1-р улирал</option><option selected>2-р улирал</option></select>
+                                            <i class="fas fa-chevron-down absolute right-3 top-3 text-xs text-slate-400 pointer-events-none"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="overflow-x-auto p-1">
+                                    <table class="w-full text-sm text-left text-slate-600">
+                                        <thead class="text-xs text-slate-500 uppercase bg-slate-50/80 font-bold border-b border-slate-100">
+                                            <tr>
+                                                <th class="px-4 py-3 text-center w-12 text-slate-400">№</th>
+                                                <th class="px-4 py-3">Хичээл</th>
+                                                <th class="px-4 py-3 text-center">Бүлэг</th>
+                                                <th class="px-4 py-3 text-center">Суралцагч</th>
+                                                <th class="px-4 py-3 text-center">Нийт оролт</th>
+                                                <th class="px-4 py-3 text-center">Оролт</th>
+                                                <th class="px-4 py-3 text-center">Тэмдэглэл</th>
+                                                <th class="px-4 py-3 text-center">Үнэлгээ</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="my-lessons-table" class="divide-y divide-slate-50"></tbody>
+                                    </table>
+                                </div>
+
+                            </div>
+                            <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+                                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 flex flex-col h-80">
+                                    <div class="flex justify-between items-center mb-6">
+                                        <h3 class="font-bold text-slate-800 flex items-center gap-2"><i class="fas fa-tasks text-amber-500"></i> Санамж / Ажил</h3>
+                                        <button onclick="openAddTaskModal()" class="w-8 h-8 rounded-full bg-slate-50 text-slate-400 hover:bg-indigo-50 hover:text-indigo-600 flex items-center justify-center transition border border-slate-100 shadow-sm"><i class="fas fa-plus text-xs"></i></button>
+                                    </div>
+                                    <div class="flex-1 overflow-y-auto custom-scroll pr-2 space-y-3" id="todo-list-container"></div>
+                                </div>
+                                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 flex flex-col h-80">
+                                    <div class="flex justify-between items-center mb-6">
+                                        <h3 class="font-bold text-slate-800 flex items-center gap-2"><i class="fas fa-bullhorn text-indigo-500"></i> Зар мэдээ</h3>
+                                        <button onclick="openCreateNewsModal()" class="text-[10px] font-bold text-indigo-500 hover:text-indigo-700 bg-indigo-50 px-2 py-1 rounded border border-indigo-100 transition">ЗАР НЭМЭХ</button>
+                                    </div>
+                                    <div class="flex-1 overflow-y-auto custom-scroll space-y-4 pr-1" id="news-list-container"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="xl:col-span-4 space-y-6">
+
+                            <div class="group rounded-2xl flex items-center gap-5">
+
+                                <div class="bg-[#6540e9] rounded-[32px] p-8 text-white relative overflow-hidden">
+                                    <div class="absolute right-0 bottom-0 opacity-10 translate-x-1/4 translate-y-1/4">
+                                        <i class="fas fa-school text-[150px]"></i>
+                                    </div>
+                                    <div class="relative z-10">
+                                        <img src="https://ui-avatars.com/api/?name=School+74&background=fff&color=4f46e5" class="h-16 w-16 rounded-2xl mb-6 shadow-xl border-4 border-white/10">
+                                        <h2 class="text-xl font-black leading-tight">Нийслэлийн ерөнхий боловсролын 74-р сургууль</h2>
+                                        <p class="text-indigo-200 text-[11px] font-bold uppercase tracking-widest mt-4 flex items-center gap-2">
+                                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> 2025-2026 Хичээлийн жил
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="bg-white rounded-xl shadow-xl shadow-slate-200/50 overflow-hidden flex flex-col h-[700px] border border-slate-50">
+                                <div class="px-8 pt-8 pb-6 flex justify-between items-center bg-white z-10">
+                                    <button class="w-10 h-10 flex items-center justify-center rounded-xl bg-slate-50 text-slate-400 hover:text-indigo-600 transition-all border border-slate-100">
+            <i class="fas fa-chevron-left text-xs"></i>
+        </button>
+                                    <h3 class="text-xl font-bold text-slate-800">12-р сар 2025</h3>
+                                    <button class="w-10 h-10 flex items-center justify-center rounded-xl bg-slate-50 text-slate-400 hover:text-indigo-600 transition-all border border-slate-100">
+            <i class="fas fa-chevron-right text-xs"></i>
+        </button>
+                                </div>
+
+                                <div class="px-6 pb-6 flex justify-between items-center bg-white z-10" id="calendar-strip">
+                                </div>
+
+                                <div class="flex-1 overflow-y-auto custom-scroll px-6 pb-8 space-y-8">
+
+                                    <div class="space-y-4 pt-2">
+                                        <div class="flex items-center justify-between px-2 sticky top-0 bg-white/80 backdrop-blur-md py-2 z-10">
+                                            <h4 class="text-lg font-bold text-slate-800 tracking-tight">Өнөөдрийн хуваарь</h4>
+                                            <span class="text-[10px] font-black text-indigo-500 uppercase tracking-widest">Миний</span>
+                                        </div>
+                                        <div class="space-y-4" id="schedule-list-teacher">
+                                        </div>
+                                    </div>
+
+                                    <div class="space-y-4 border-t border-slate-50 pt-6">
+                                        <div class="flex items-center justify-between px-2 sticky top-0 bg-white/80 backdrop-blur-md py-2 z-10">
+                                            <h4 class="text-lg font-bold text-slate-800 tracking-tight">Ангийн хуваарь</h4>
+                                            <span class="text-[10px] font-black text-emerald-500 uppercase tracking-widest">6А Анги</span>
+                                        </div>
+                                        <div class="space-y-4" id="schedule-list-class">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="class-detail-view" class="page-section">
+                <div class="flex items-center justify-between mb-6">
+                    <div class="flex items-center gap-4">
+                        <button onclick="showPage('dashboard')" class="w-10 h-10 rounded-xl bg-white border border-slate-200 text-slate-500 hover:text-indigo-600 hover:border-indigo-200 flex items-center justify-center transition shadow-sm"><i class="fas fa-arrow-left"></i></button>
+                        <div>
+                            <h1 class="text-2xl font-bold text-slate-800 flex items-center gap-2">6A Анги<span class="text-xs font-bold bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded-full">Даасан</span></h1>
+                            <p class="text-sm text-slate-500">2025-2026 оны хичээлийн жил</p>
+                        </div>
+                    </div>
+                    <div class="flex gap-2"><button class="px-4 py-2 bg-white border border-slate-200 rounded-lg text-sm font-bold text-slate-600 hover:bg-slate-50"><i class="fas fa-print mr-2"></i> Тайлан</button><button class="px-4 py-2 bg-indigo-600 rounded-lg text-sm font-bold text-white hover:bg-indigo-700"><i class="fas fa-plus mr-2"></i> Сурагч нэмэх</button></div>
+                </div>
+                <div class="flex border-b border-slate-200 mb-6 space-x-6 overflow-x-auto"><button onclick="switchClassTab('students')" id="tab-students" class="class-tab pb-3 text-sm font-bold text-indigo-600 border-b-2 border-indigo-600 transition">Сурагчид (32)</button><button onclick="switchClassTab('attendance')" id="tab-attendance"
+                        class="class-tab pb-3 text-sm font-bold text-slate-500 hover:text-slate-700 border-b-2 border-transparent hover:border-slate-300 transition">Ирц</button><button onclick="switchClassTab('grades')" id="tab-grades" class="class-tab pb-3 text-sm font-bold text-slate-500 hover:text-slate-700 border-b-2 border-transparent hover:border-slate-300 transition">Дүн</button>
+                    <button onclick="switchClassTab('schedule')" id="tab-schedule" class="class-tab pb-3 text-sm font-bold text-slate-500 hover:text-slate-700 border-b-2 border-transparent hover:border-slate-300 transition">Хуваарь</button>
+                    <button onclick="switchClassTab('payments')" id="tab-payments" class="class-tab pb-3 text-sm font-bold text-slate-500 hover:text-slate-700 border-b-2 border-transparent hover:border-slate-300 transition">Төлбөр</button>
+                </div>
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 min-h-[400px]">
+                    <div id="content-students" class="class-content">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-sm text-left text-slate-600">
+                                <thead class="text-[11px] text-slate-500 uppercase bg-slate-50 border-b border-slate-100 font-bold">
+                                    <tr>
+                                        <th class="px-4 py-3">Сурагчийн нэр / ID</th>
+                                        <th class="px-4 py-3">Монгол бичгээр</th>
+                                        <th class="px-4 py-3 text-center">Хүйс</th>
+                                        <th class="px-4 py-3">Medle.mn (Нэвтрэх)</th>
+                                        <th class="px-4 py-3">Нууц үг</th>
+                                        <th class="px-4 py-3 text-center">Үйлдэл</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="class-students-body" class="divide-y divide-slate-50"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div id="content-attendance" class="class-content hidden">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="font-bold text-slate-800">Ирцийн бүртгэл</h3>
+                            <div class="flex gap-2"><input type="month" value="2025-12" class="border border-slate-200 rounded-lg px-3 py-1.5 text-sm bg-white outline-none font-bold text-slate-600"><button class="bg-indigo-50 text-indigo-600 px-3 py-1.5 rounded-lg text-sm font-bold border border-indigo-100 hover:bg-indigo-100 transition"><i class="fas fa-download mr-1"></i> Татах</button></div>
+                        </div>
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+                            <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
+                                <div>
+                                    <p class="text-[10px] text-slate-400 font-bold uppercase">Өнөөдөр ирсэн</p>
+                                    <p class="text-xl font-extrabold text-green-600">28<span class="text-xs text-slate-400 font-medium ml-1">/ 32</span></p>
+                                </div>
+                                <div class="w-8 h-8 rounded-full bg-green-50 text-green-600 flex items-center justify-center"><i class="fas fa-check"></i></div>
+                            </div>
+                            <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
+                                <div>
+                                    <p class="text-[10px] text-slate-400 font-bold uppercase">Тасалсан</p>
+                                    <p class="text-xl font-extrabold text-red-600">2</p>
+                                </div>
+                                <div class="w-8 h-8 rounded-full bg-red-50 text-red-600 flex items-center justify-center"><i class="fas fa-times"></i></div>
+                            </div>
+                            <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
+                                <div>
+                                    <p class="text-[10px] text-slate-400 font-bold uppercase">Өвчтэй / Томуу</p>
+                                    <p class="text-xl font-extrabold text-orange-500">1</p>
+                                </div>
+                                <div class="w-8 h-8 rounded-full bg-orange-50 text-orange-600 flex items-center justify-center"><i class="fas fa-thermometer-half"></i></div>
+                            </div>
+                            <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
+                                <div>
+                                    <p class="text-[10px] text-slate-400 font-bold uppercase">Чөлөөтэй</p>
+                                    <p class="text-xl font-extrabold text-blue-600">1</p>
+                                </div>
+                                <div class="w-8 h-8 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center"><i class="far fa-clock"></i></div>
+                            </div>
+                        </div>
+                        <div class="overflow-x-auto rounded-xl border border-slate-200">
+                            <table class="w-full text-sm text-left text-slate-600">
+                                <thead class="text-[11px] text-slate-500 uppercase bg-slate-50 border-b border-slate-200 font-bold">
+                                    <tr>
+                                        <th class="px-4 py-3 min-w-[100px]">Өдөр</th>
+                                        <th class="px-2 py-3 text-center">Нийт</th>
+                                        <th class="px-2 py-3 text-center text-green-600 bg-green-50/30">Ирсэн</th>
+                                        <th class="px-2 py-3 text-center text-orange-500">Өвчтэй</th>
+                                        <th class="px-2 py-3 text-center text-blue-500">Чөлөөтэй</th>
+                                        <th class="px-2 py-3 text-center text-red-500 bg-red-50/30">Тасалсан</th>
+                                        <th class="px-2 py-3 text-center text-indigo-500">Зайнаас</th>
+                                        <th class="px-2 py-3 text-center text-rose-500">Томуу</th>
+                                        <th class="px-4 py-3 text-center">Илгээсэн</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100 bg-white">
+                                    <tr class="hover:bg-slate-50 transition group">
+                                        <td class="px-4 py-3 font-bold text-slate-700">2025-12-12</td>
+                                        <td class="px-2 py-3 text-center font-medium">32</td>
+                                        <td class="px-2 py-3 text-center font-bold text-green-600 bg-green-50/10 group-hover:bg-green-50/30">28</td>
+                                        <td class="px-2 py-3 text-center font-medium text-slate-500">0</td>
+                                        <td class="px-2 py-3 text-center font-medium text-slate-500">1</td>
+                                        <td class="px-2 py-3 text-center font-bold text-red-500 bg-red-50/10 group-hover:bg-red-50/30">2</td>
+                                        <td class="px-2 py-3 text-center font-medium text-slate-500">0</td>
+                                        <td class="px-2 py-3 text-center font-bold text-rose-500">1</td>
+                                        <td class="px-4 py-3 text-center"><span class="inline-flex items-center gap-1 bg-green-100 text-green-700 text-[10px] font-bold px-2 py-1 rounded-full border border-green-200"><i class="fas fa-check-circle"></i> Илгээсэн</span></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div id="content-grades" class="class-content hidden space-y-8">
+                        <div class="flex gap-4 overflow-x-auto pb-4 custom-scroll snap-x" id="subject-cards-grid">
+                        </div>
+
+                        <div id="grade-detail-container" class="bg-white rounded-[32px] border border-slate-200 overflow-hidden shadow-sm min-h-[450px]">
+                            <div class="flex flex-col items-center justify-center h-[450px] text-slate-400">
+                                <div class="w-16 h-16 bg-slate-50 rounded-full flex items-center justify-center mb-4">
+                                    <i class="fas fa-mouse-pointer text-2xl"></i>
+                                </div>
+                                <p class="font-bold text-sm">Дүн харах хичээлээ сонгоно уу</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="content-schedule" class="class-content hidden">
+                        <div class="overflow-x-auto rounded-xl border border-slate-200 shadow-sm bg-white">
+                            <table class="w-full text-sm text-left border-collapse">
+                                <thead class="text-[11px] text-slate-500 uppercase bg-slate-50 font-bold text-center border-b border-slate-200">
+                                    <tr>
+                                        <th class="p-4 border-r border-slate-200 w-28 bg-slate-50/50">Цаг</th>
+                                        <th class="p-4 border-r border-slate-200 w-1/5">Даваа</th>
+                                        <th class="p-4 border-r border-slate-200 w-1/5">Мягмар</th>
+                                        <th class="p-4 border-r border-slate-200 w-1/5">Лхагва</th>
+                                        <th class="p-4 border-r border-slate-200 w-1/5">Пүрэв</th>
+                                        <th class="p-4 w-1/5">Баасан</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100 text-center">
+                                    <tr>
+                                        <td class="p-3 border-r border-slate-100 bg-slate-50/30 text-slate-500">
+                                            <span class="block font-black text-lg leading-none">1</span>
+                                            <span class="text-[9px] font-bold opacity-70 uppercase mt-1 inline-block">08:00 - 08:40</span>
+                                        </td>
+                                        <td class="p-2 border-r border-slate-100">
+                                            <div class="bg-indigo-50 border border-indigo-100 text-indigo-700 p-2 rounded-xl text-[11px] font-bold text-left shadow-sm">
+                                                <div class="flex justify-between"><span>Математик</span> <i class="fas fa-calculator opacity-30 text-[10px]"></i></div>
+                                                <div class="font-medium text-[9px] mt-1 opacity-60">305 тоот</div>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 border-r border-slate-100">
+                                            <div class="bg-slate-50 border border-slate-200 text-slate-600 p-2 rounded-xl text-[11px] font-bold text-left hover:border-indigo-300 transition-colors">
+                                                <div class="flex justify-between"><span>Түүх</span> <i class="fas fa-landmark opacity-30 text-[10px]"></i></div>
+                                                <div class="font-medium text-[9px] mt-1 opacity-60">102 тоот</div>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 border-r border-slate-100">
+                                            <div class="bg-slate-50 border border-slate-200 text-slate-600 p-2 rounded-xl text-[11px] font-bold text-left">
+                                                <div class="flex justify-between"><span>Биеийн тамир</span> <i class="fas fa-running opacity-30 text-[10px]"></i></div>
+                                                <div class="font-medium text-[9px] mt-1 opacity-60">Заал</div>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 border-r border-slate-100">
+                                            <div class="bg-indigo-50 border border-indigo-100 text-indigo-700 p-2 rounded-xl text-[11px] font-bold text-left shadow-sm">
+                                                <div class="flex justify-between"><span>Математик</span> <i class="fas fa-calculator opacity-30 text-[10px]"></i></div>
+                                                <div class="font-medium text-[9px] mt-1 opacity-60">305 тоот</div>
+                                            </div>
+                                        </td>
+                                        <td class="p-2">
+                                            <div class="bg-emerald-50 border border-emerald-100 text-emerald-700 p-2 rounded-xl text-[11px] font-bold text-left">
+                                                <div class="flex justify-between"><span>Анги цаг</span> <i class="fas fa-users opacity-30 text-[10px]"></i></div>
+                                                <div class="font-medium text-[9px] mt-1 opacity-60">305 тоот</div>
+                                            </div>
+                                        </td>
+                                    </tr>
+
+                                    <tr>
+                                        <td class="p-3 border-r border-slate-100 bg-slate-50/30 text-slate-500">
+                                            <span class="block font-black text-lg leading-none">2</span>
+                                            <span class="text-[9px] font-bold opacity-70 uppercase mt-1 inline-block">08:45 - 09:25</span>
+                                        </td>
+                                        <td class="p-2 border-r border-slate-100">
+                                            <div class="bg-slate-50 border border-slate-200 text-slate-600 p-2 rounded-xl text-[11px] font-bold text-left hover:border-indigo-300 transition-colors">
+                                                <div class="flex justify-between"><span>Монгол хэл</span> <i class="fas fa-pen-nib opacity-30 text-[10px]"></i></div>
+                                                <div class="font-medium text-[9px] mt-1 opacity-60">204 тоот</div>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 border-r border-slate-100">
+                                            <div class="bg-indigo-50 border border-indigo-100 text-indigo-700 p-2 rounded-xl text-[11px] font-bold text-left shadow-sm">
+                                                <div class="flex justify-between"><span>Математик</span> <i class="fas fa-calculator opacity-30 text-[10px]"></i></div>
+                                                <div class="font-medium text-[9px] mt-1 opacity-60">305 тоот</div>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 border-r border-slate-100">
+                                            <div class="bg-slate-50 border border-slate-200 text-slate-600 p-2 rounded-xl text-[11px] font-bold text-left">
+                                                <div class="flex justify-between"><span>Монгол хэл</span> <i class="fas fa-pen-nib opacity-30 text-[10px]"></i></div>
+                                                <div class="font-medium text-[9px] mt-1 opacity-60">204 тоот</div>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 border-r border-slate-100">
+                                            <div class="bg-amber-50 border border-amber-100 text-amber-700 p-2 rounded-xl text-[11px] font-bold text-left">
+                                                <div class="flex justify-between"><span>Физик</span> <i class="fas fa-atom opacity-30 text-[10px]"></i></div>
+                                                <div class="font-medium text-[9px] mt-1 opacity-60">Лаборатори</div>
+                                            </div>
+                                        </td>
+                                        <td class="p-2">
+                                            <div class="bg-slate-50 border border-slate-200 text-slate-600 p-2 rounded-xl text-[11px] font-bold text-left">
+                                                <div class="flex justify-between"><span>Уран зохиол</span> <i class="fas fa-book opacity-30 text-[10px]"></i></div>
+                                                <div class="font-medium text-[9px] mt-1 opacity-60">204 тоот</div>
+                                            </div>
+                                        </td>
+                                    </tr>
+
+                                    <tr>
+                                        <td class="p-3 border-r border-slate-100 bg-slate-50/30 text-slate-500">
+                                            <span class="block font-black text-lg leading-none">3</span>
+                                            <span class="text-[9px] font-bold opacity-70 uppercase mt-1 inline-block">09:35 - 10:15</span>
+                                        </td>
+                                        <td class="p-2 border-r border-slate-100">
+                                            <div class="bg-slate-50 border border-slate-200 text-slate-600 p-2 rounded-xl text-[11px] font-bold text-left">
+                                                <div class="flex justify-between"><span>Англи хэл</span> <i class="fas fa-language opacity-30 text-[10px]"></i></div>
+                                                <div class="font-medium text-[9px] mt-1 opacity-60">201 тоот</div>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 border-r border-slate-100">
+                                            <div class="bg-slate-50 border border-slate-200 text-slate-600 p-2 rounded-xl text-[11px] font-bold text-left">
+                                                <div class="flex justify-between"><span>Монгол хэл</span> <i class="fas fa-pen-nib opacity-30 text-[10px]"></i></div>
+                                                <div class="font-medium text-[9px] mt-1 opacity-60">204 тоот</div>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 border-r border-slate-100">
+                                            <div class="bg-indigo-50 border border-indigo-100 text-indigo-700 p-2 rounded-xl text-[11px] font-bold text-left shadow-sm">
+                                                <div class="flex justify-between"><span>Математик</span> <i class="fas fa-calculator opacity-30 text-[10px]"></i></div>
+                                                <div class="font-medium text-[9px] mt-1 opacity-60">305 тоот</div>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 border-r border-slate-100">
+                                            <div class="bg-slate-50 border border-slate-200 text-slate-600 p-2 rounded-xl text-[11px] font-bold text-left">
+                                                <div class="flex justify-between"><span>Биологи</span> <i class="fas fa-leaf opacity-30 text-[10px]"></i></div>
+                                                <div class="font-medium text-[9px] mt-1 opacity-60">302 тоот</div>
+                                            </div>
+                                        </td>
+                                        <td class="p-2">
+                                            <div class="bg-slate-50 border border-slate-200 text-slate-600 p-2 rounded-xl text-[11px] font-bold text-left">
+                                                <div class="flex justify-between"><span>Мэдээлэл зүй</span> <i class="fas fa-laptop opacity-30 text-[10px]"></i></div>
+                                                <div class="font-medium text-[9px] mt-1 opacity-60">Компьютер лаб</div>
+                                            </div>
+                                        </td>
+                                    </tr>
+
+                                    <tr class="bg-slate-50/50">
+                                        <td colspan="6" class="py-1 px-4 text-[10px] font-bold text-slate-400 uppercase tracking-widest text-center italic">
+                                            Завсарлага (10:15 - 10:35)
+                                        </td>
+                                    </tr>
+
+                                    <tr>
+                                        <td class="p-3 border-r border-slate-100 bg-slate-50/30 text-slate-500">
+                                            <span class="block font-black text-lg leading-none">4</span>
+                                            <span class="text-[9px] font-bold opacity-70 uppercase mt-1 inline-block">10:35 - 11:15</span>
+                                        </td>
+                                        <td class="p-2 border-r border-slate-100">
+                                            <div class="bg-amber-50 border border-amber-100 text-amber-700 p-2 rounded-xl text-[11px] font-bold text-left">
+                                                <div class="flex justify-between"><span>Физик</span> <i class="fas fa-atom opacity-30 text-[10px]"></i></div>
+                                                <div class="font-medium text-[9px] mt-1 opacity-60">Лаборатори</div>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 border-r border-slate-100">
+                                            <div class="bg-slate-50 border border-slate-200 text-slate-600 p-2 rounded-xl text-[11px] font-bold text-left">
+                                                <div class="flex justify-between"><span>Газар зүй</span> <i class="fas fa-globe-asia opacity-30 text-[10px]"></i></div>
+                                                <div class="font-medium text-[9px] mt-1 opacity-60">301 тоот</div>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 border-r border-slate-100">
+                                            <div class="bg-slate-50 border border-slate-200 text-slate-600 p-2 rounded-xl text-[11px] font-bold text-left">
+                                                <div class="flex justify-between"><span>Англи хэл</span> <i class="fas fa-language opacity-30 text-[10px]"></i></div>
+                                                <div class="font-medium text-[9px] mt-1 opacity-60">201 тоот</div>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 border-r border-slate-100">
+                                            <div class="bg-slate-50 border border-slate-200 text-slate-600 p-2 rounded-xl text-[11px] font-bold text-left">
+                                                <div class="flex justify-between"><span>Уран зохиол</span> <i class="fas fa-book opacity-30 text-[10px]"></i></div>
+                                                <div class="font-medium text-[9px] mt-1 opacity-60">204 тоот</div>
+                                            </div>
+                                        </td>
+                                        <td class="p-2">
+                                            <div class="bg-indigo-50 border border-indigo-100 text-indigo-700 p-2 rounded-xl text-[11px] font-bold text-left shadow-sm">
+                                                <div class="flex justify-between"><span>Математик</span> <i class="fas fa-calculator opacity-30 text-[10px]"></i></div>
+                                                <div class="font-medium text-[9px] mt-1 opacity-60">305 тоот</div>
+                                            </div>
+                                        </td>
+                                    </tr>
+
+                                    <tr>
+                                        <td class="p-3 border-r border-slate-100 bg-slate-50/30 text-slate-500">
+                                            <span class="block font-black text-lg leading-none">5</span>
+                                            <span class="text-[9px] font-bold opacity-70 uppercase mt-1 inline-block">11:20 - 12:00</span>
+                                        </td>
+                                        <td class="p-2 border-r border-slate-100"><span class="text-[10px] text-slate-300">-</span></td>
+                                        <td class="p-2 border-r border-slate-100">
+                                            <div class="bg-slate-50 border border-slate-200 text-slate-600 p-2 rounded-xl text-[11px] font-bold text-left">
+                                                <div class="flex justify-between"><span>Биологи</span> <i class="fas fa-leaf opacity-30 text-[10px]"></i></div>
+                                                <div class="font-medium text-[9px] mt-1 opacity-60">302 тоот</div>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 border-r border-slate-100">
+                                            <div class="bg-amber-50 border border-amber-100 text-amber-700 p-2 rounded-xl text-[11px] font-bold text-left">
+                                                <div class="flex justify-between"><span>Хими</span> <i class="fas fa-flask opacity-30 text-[10px]"></i></div>
+                                                <div class="font-medium text-[9px] mt-1 opacity-60">Лаборатори</div>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 border-r border-slate-100"><span class="text-[10px] text-slate-300">-</span></td>
+                                        <td class="p-2">
+                                            <div class="bg-slate-50 border border-slate-200 text-slate-600 p-2 rounded-xl text-[11px] font-bold text-left">
+                                                <div class="flex justify-between"><span>Англи хэл</span> <i class="fas fa-language opacity-30 text-[10px]"></i></div>
+                                                <div class="font-medium text-[9px] mt-1 opacity-60">201 тоот</div>
+                                            </div>
+                                        </td>
+                                    </tr>
+
+                                    <tr>
+                                        <td class="p-3 border-r border-slate-100 bg-slate-50/30 text-slate-500">
+                                            <span class="block font-black text-lg leading-none">6</span>
+                                            <span class="text-[9px] font-bold opacity-70 uppercase mt-1 inline-block">12:10 - 12:50</span>
+                                        </td>
+                                        <td class="p-2 border-r border-slate-100">
+                                            <div class="bg-indigo-50 border border-indigo-100 text-indigo-700 p-2 rounded-xl text-[11px] font-bold text-left shadow-sm">
+                                                <div class="flex justify-between"><span>Сонгон</span> <i class="fas fa-star opacity-30 text-[10px]"></i></div>
+                                                <div class="font-medium text-[9px] mt-1 opacity-60">305 тоот</div>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 border-r border-slate-100"><span class="text-[10px] text-slate-300">-</span></td>
+                                        <td class="p-2 border-r border-slate-100">
+                                            <div class="bg-slate-50 border border-slate-200 text-slate-600 p-2 rounded-xl text-[11px] font-bold text-left">
+                                                <div class="flex justify-between"><span>Дизайн</span> <i class="fas fa-palette opacity-30 text-[10px]"></i></div>
+                                                <div class="font-medium text-[9px] mt-1 opacity-60">Урлан</div>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 border-r border-slate-100">
+                                            <div class="bg-indigo-50 border border-indigo-100 text-indigo-700 p-2 rounded-xl text-[11px] font-bold text-left shadow-sm">
+                                                <div class="flex justify-between"><span>Сонгон</span> <i class="fas fa-star opacity-30 text-[10px]"></i></div>
+                                                <div class="font-medium text-[9px] mt-1 opacity-60">305 тоот</div>
+                                            </div>
+                                        </td>
+                                        <td class="p-2"><span class="text-[10px] text-slate-300">-</span></td>
+                                    </tr>
+
+                                    <tr>
+                                        <td class="p-3 border-r border-slate-100 bg-slate-50/30 text-slate-500">
+                                            <span class="block font-black text-lg leading-none">7</span>
+                                            <span class="text-[9px] font-bold opacity-70 uppercase mt-1 inline-block">13:00 - 13:40</span>
+                                        </td>
+                                        <td class="p-2 border-r border-slate-100"><span class="text-[10px] text-slate-300">-</span></td>
+                                        <td class="p-2 border-r border-slate-100">
+                                            <div class="bg-blue-50 border border-blue-100 text-blue-700 p-2 rounded-xl text-[11px] font-bold text-left">
+                                                <div class="flex justify-between"><span>Дугуйлан</span> <i class="fas fa-chess opacity-30 text-[10px]"></i></div>
+                                                <div class="font-medium text-[9px] mt-1 opacity-60">304 тоот</div>
+                                            </div>
+                                        </td>
+                                        <td class="p-2 border-r border-slate-100"><span class="text-[10px] text-slate-300">-</span></td>
+                                        <td class="p-2 border-r border-slate-100">
+                                            <div class="bg-blue-50 border border-blue-100 text-blue-700 p-2 rounded-xl text-[11px] font-bold text-left">
+                                                <div class="flex justify-between"><span>Дугуйлан</span> <i class="fas fa-music opacity-30 text-[10px]"></i></div>
+                                                <div class="font-medium text-[9px] mt-1 opacity-60">Заал</div>
+                                            </div>
+                                        </td>
+                                        <td class="p-2"><span class="text-[10px] text-slate-300">-</span></td>
+                                    </tr>
+
+                                    <tr>
+                                        <td class="p-3 border-r border-slate-100 bg-slate-50/30 text-slate-500">
+                                            <span class="block font-black text-lg leading-none">8</span>
+                                            <span class="text-[9px] font-bold opacity-70 uppercase mt-1 inline-block">13:45 - 14:25</span>
+                                        </td>
+                                        <td colspan="5" class="p-2 text-slate-400 text-[10px] italic">
+                                            Бие даалт / Нэмэлт давтлага
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div id="content-payments" class="class-content hidden">
+                        <h3 class="font-bold text-slate-800 mb-4">Төлбөрийн мэдээлэл</h3>
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+                            <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                                <div class="flex items-center gap-3 mb-2">
+                                    <div class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center"><i class="fas fa-users"></i></div><span class="text-xs font-bold text-slate-400 uppercase">Нийт</span></div>
+                                <p class="text-2xl font-extrabold text-slate-800">32</p>
+                                <p class="text-[10px] text-slate-400 mt-1">Сурагч</p>
+                            </div>
+                            <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                                <div class="flex items-center gap-3 mb-2">
+                                    <div class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center"><i class="fas fa-coins"></i></div><span class="text-xs font-bold text-slate-400 uppercase">Нийт төлбөр</span></div>
+                                <p class="text-2xl font-extrabold text-slate-800">0₮</p>
+                                <p class="text-[10px] text-slate-400 mt-1">Тооцогдсон</p>
+                            </div>
+                            <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                                <div class="flex items-center gap-3 mb-2">
+                                    <div class="w-8 h-8 rounded-lg bg-green-50 text-green-600 flex items-center justify-center"><i class="fas fa-check-circle"></i></div><span class="text-xs font-bold text-slate-400 uppercase">Төлөгдсөн</span></div>
+                                <p class="text-2xl font-extrabold text-green-600">0₮</p>
+                                <p class="text-[10px] text-slate-400 mt-1">100%</p>
+                            </div>
+                            <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                                <div class="flex items-center gap-3 mb-2">
+                                    <div class="w-8 h-8 rounded-lg bg-red-50 text-red-600 flex items-center justify-center"><i class="fas fa-exclamation-circle"></i></div><span class="text-xs font-bold text-slate-400 uppercase">Дутуу</span></div>
+                                <p class="text-2xl font-extrabold text-red-600">0₮</p>
+                                <p class="text-[10px] text-slate-400 mt-1">Үлдэгдэл</p>
+                            </div>
+                        </div>
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="font-bold text-slate-800">Төлбөр төлөлт</h3><button class="bg-white border border-slate-200 text-slate-600 px-3 py-1.5 rounded-lg text-xs font-bold hover:border-indigo-300 transition shadow-sm"><i class="fas fa-table mr-1"></i> Хүснэгтээр</button></div>
+                        <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+                            <table class="w-full text-sm text-left text-slate-600">
+                                <thead class="text-xs text-slate-500 uppercase bg-slate-50 border-b border-slate-200 font-bold">
+                                    <tr>
+                                        <th class="px-4 py-3">Анги</th>
+                                        <th class="px-4 py-3">Сурагч</th>
+                                        <th class="px-4 py-3 text-right">Төлбөр</th>
+                                        <th class="px-4 py-3 text-right">Төлөгдсөн</th>
+                                        <th class="px-4 py-3 text-right">Дутуу</th>
+                                        <th class="px-4 py-3 text-right">Хөнгөлөлт</th>
+                                        <th class="px-4 py-3 text-center">Төлөв</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100">
+                                    <tr>
+                                        <td colspan="7" class="px-4 py-12 text-center">
+                                            <div class="flex flex-col items-center justify-center text-slate-400">
+                                                <div class="w-12 h-12 bg-slate-100 rounded-full flex items-center justify-center mb-3"><i class="fas fa-folder-open text-xl"></i></div>
+                                                <p class="font-medium text-sm">Одоогоор төлбөрийн мэдээлэл байхгүй байна</p>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="profile-view" class="page-section">
+                <div class="flex items-center gap-4 mb-6"><button onclick="showPage('dashboard')" class="w-10 h-10 rounded-xl bg-white border border-slate-200 text-slate-500 hover:text-indigo-600 hover:border-indigo-200 flex items-center justify-center transition shadow-sm group"><i class="fas fa-arrow-left group-hover:-translate-x-0.5 transition-transform"></i></button>
+                    <h1 class="text-2xl font-bold text-slate-800">Миний профайл</h1>
+                </div>
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden mb-6 relative group">
+                    <div class="h-40 bg-gradient-to-r from-slate-800 to-indigo-900 relative">
+                        <div class="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-10"></div><button class="absolute top-4 right-4 bg-black/20 hover:bg-black/40 text-white p-2 rounded-lg backdrop-blur-sm transition opacity-0 group-hover:opacity-100"><i class="fas fa-camera"></i></button></div>
+                    <div class="px-8 pb-6">
+                        <div class="flex flex-col md:flex-row items-start md:items-end -mt-12 gap-6">
+                            <div class="relative shrink-0"><img src="https://ui-avatars.com/api/?name=Tsogt+Bayar&background=6366f1&color=fff&size=128" class="w-32 h-32 rounded-2xl border-4 border-white shadow-md bg-white object-cover"><button class="absolute bottom-[-10px] right-[-10px] bg-white text-slate-600 border border-slate-200 w-8 h-8 rounded-full flex items-center justify-center hover:text-indigo-600 hover:border-indigo-200 transition shadow-sm"><i class="fas fa-pen text-xs"></i></button></div>
+                            <div class="flex-1 mb-2">
+                                <div class="flex flex-col md:flex-row md:justify-between md:items-center gap-4">
+                                    <div>
+                                        <h2 class="text-2xl font-bold text-slate-800">Батсуурийн Цогтбаяр</h2>
+                                        <div class="flex flex-wrap gap-3 mt-1"><span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 text-xs font-bold border border-indigo-100"><i class="fas fa-chalkboard-teacher"></i> Математикийн багш</span>
+                                            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700 text-xs font-bold border border-emerald-100"><i class="fas fa-user-friends"></i> 6A Ангийн багш</span>
+                                        </div>
+                                    </div>
+                                    <div class="flex gap-3">
+                                        <div class="text-right hidden md:block">
+                                            <p class="text-[10px] text-slate-400 font-bold uppercase">Системд нэвтэрсэн</p>
+                                            <p class="text-xs font-bold text-slate-700">Өнөөдөр, 08:30</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+                    <div class="xl:col-span-2 space-y-6">
+                        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+                            <div class="flex justify-between items-center mb-6 pb-4 border-b border-slate-50">
+                                <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2"><span class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center"><i class="far fa-id-card"></i></span> Хувийн мэдээлэл</h3>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                                <div class="space-y-1.5"><label class="text-xs font-bold text-slate-500 uppercase ml-1">Ургийн овог</label><input type="text" value="Боржигон" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm font-semibold text-slate-700 focus:ring-2 focus:ring-indigo-100 focus:border-indigo-300 outline-none transition group-hover:bg-white"></div>
+                                <div class="space-y-1.5"><label class="text-xs font-bold text-slate-500 uppercase ml-1">Эцэг/эхийн нэр</label><input type="text" value="Батсуурь" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm font-semibold text-slate-700 focus:ring-2 focus:ring-indigo-100 focus:border-indigo-300 outline-none transition"></div>
+                                <div class="space-y-1.5"><label class="text-xs font-bold text-slate-500 uppercase ml-1">Өөрийн нэр</label><input type="text" value="Цогтбаяр" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm font-semibold text-slate-700 focus:ring-2 focus:ring-indigo-100 focus:border-indigo-300 outline-none transition"></div>
+                                <div class="space-y-1.5"><label class="text-xs font-bold text-slate-500 uppercase ml-1">Регистрийн дугаар</label><input type="text" value="УП90102030" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm font-semibold text-slate-700 focus:ring-2 focus:ring-indigo-100 focus:border-indigo-300 outline-none transition uppercase"></div>
+                                <div class="space-y-1.5"><label class="text-xs font-bold text-slate-500 uppercase ml-1">Хүйс</label>
+                                    <div class="relative"><select class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm font-semibold text-slate-700 focus:ring-2 focus:ring-indigo-100 focus:border-indigo-300 outline-none transition appearance-none"><option>Эрэгтэй</option><option>Эмэгтэй</option></select>
+                                        <i class="fas fa-chevron-down absolute right-4 top-4 text-xs text-slate-400 pointer-events-none"></i>
+                                    </div>
+                                </div>
+                                <div class="space-y-1.5"><label class="text-xs font-bold text-slate-500 uppercase ml-1">Төрсөн огноо</label><input type="date" value="1990-10-20" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm font-semibold text-slate-700 focus:ring-2 focus:ring-indigo-100 focus:border-indigo-300 outline-none transition"></div>
+                            </div>
+                            <div class="border-t border-slate-50 pt-6">
+                                <h4 class="text-sm font-bold text-slate-800 mb-4">Холбоо барих</h4>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    <div class="space-y-1.5"><label class="text-xs font-bold text-slate-500 uppercase ml-1">И-мэйл хаяг</label>
+                                        <div class="relative"><i class="far fa-envelope absolute left-4 top-3.5 text-slate-400"></i><input type="email" value="tsogtbayar@school74.edu.mn" class="w-full pl-10 bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm font-semibold text-slate-700 focus:ring-2 focus:ring-indigo-100 focus:border-indigo-300 outline-none transition"></div>
+                                    </div>
+                                    <div class="space-y-1.5"><label class="text-xs font-bold text-slate-500 uppercase ml-1">Утасны дугаар</label>
+                                        <div class="relative"><i class="fas fa-phone-alt absolute left-4 top-3.5 text-slate-400"></i><input type="text" value="9911-2233" class="w-full pl-10 bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm font-semibold text-slate-700 focus:ring-2 focus:ring-indigo-100 focus:border-indigo-300 outline-none transition"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="mt-8 flex justify-end"><button class="bg-slate-800 hover:bg-slate-900 text-white px-6 py-2.5 rounded-xl font-bold text-sm shadow-lg shadow-slate-200 transition active:scale-95">Мэдээлэл хадгалах</button></div>
+                        </div>
+                    </div>
+                    <div class="xl:col-span-1 space-y-6">
+                        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+                            <div class="flex items-center gap-3 mb-6 pb-4 border-b border-slate-50">
+                                <div class="w-8 h-8 rounded-lg bg-orange-50 text-orange-500 flex items-center justify-center"><i class="fas fa-shield-alt"></i></div>
+                                <div>
+                                    <h3 class="text-sm font-bold text-slate-800">Аюулгүй байдал</h3>
+                                    <p class="text-[10px] text-slate-400">Нууц үг шинэчлэх</p>
+                                </div>
+                            </div>
+                            <div class="space-y-4">
+                                <div class="space-y-1.5"><label class="text-xs font-bold text-slate-500 uppercase ml-1">Одоогийн нууц үг</label><input type="password" placeholder="••••••••" class="w-full bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-orange-100 focus:border-orange-300 outline-none transition"></div>
+                                <div class="space-y-1.5"><label class="text-xs font-bold text-slate-500 uppercase ml-1">Шинэ нууц үг</label><input type="password" placeholder="••••••••" class="w-full bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-orange-100 focus:border-orange-300 outline-none transition"></div>
+                                <div class="space-y-1.5"><label class="text-xs font-bold text-slate-500 uppercase ml-1">Нууц үг давтах</label><input type="password" placeholder="••••••••" class="w-full bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-orange-100 focus:border-orange-300 outline-none transition"></div>
+                                <div class="pt-2"><button class="w-full bg-white border border-slate-200 text-slate-600 hover:bg-orange-50 hover:text-orange-600 hover:border-orange-200 py-2.5 rounded-xl font-bold text-sm transition">Шинэчлэх</button></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+        </div>
+    </main>
+
+    <div id="createNewsModal" class="fixed inset-0 z-50 hidden flex items-center justify-center">
+        <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity" onclick="closeCreateNewsModal()"></div>
+        <div class="relative w-full max-w-4xl bg-white rounded-2xl shadow-2xl overflow-hidden transform scale-95 transition-all duration-300 mx-4 flex flex-col max-h-[90vh]">
+            <div class="px-6 py-4 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
+                <h1 class="text-lg font-bold text-slate-800">Шинэ зар нэмэх</h1><button onclick="closeCreateNewsModal()" class="w-8 h-8 rounded-full hover:bg-slate-100 text-slate-400 hover:text-slate-600 flex items-center justify-center transition"><i class="fas fa-times"></i></button></div>
+            <div class="p-6 overflow-y-auto custom-scroll">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="space-y-5">
+                        <div class="space-y-1"><label class="text-xs font-bold text-slate-500 uppercase">Гарчиг</label><input type="text" id="newsTitle" placeholder="Зарын гарчиг..." class="w-full bg-slate-50 border border-slate-200 rounded-lg px-4 py-2.5 text-sm font-semibold text-slate-700 focus:ring-2 focus:ring-indigo-100 focus:border-indigo-300 outline-none transition"></div>
+                        <div class="space-y-1"><label class="text-xs font-bold text-slate-500 uppercase">Дэлгэрэнгүй</label><textarea id="newsContent" rows="5" placeholder="Зарын агуулга..." class="w-full bg-slate-50 border border-slate-200 rounded-lg px-4 py-3 text-sm text-slate-700 focus:ring-2 focus:ring-indigo-100 focus:border-indigo-300 outline-none transition resize-none"></textarea></div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="space-y-1"><label class="text-xs font-bold text-slate-500 uppercase">Нийтлэх хугацаа</label><input type="datetime-local" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm font-medium text-slate-600 focus:border-indigo-300 outline-none"></div>
+                            <div class="space-y-1"><label class="text-xs font-bold text-slate-500 uppercase">Ангилал</label><select id="newsCategory" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm font-medium text-slate-600 focus:border-indigo-300 outline-none appearance-none"><option value="Чухал">Чухал</option><option value="Мэдээлэл">Мэдээлэл</option><option value="Анхааруулга">Анхааруулга</option></select></div>
+                        </div>
+                    </div>
+                    <div class="space-y-5">
+                        <div class="space-y-1 relative group z-20"><label class="text-xs font-bold text-slate-500 uppercase">Хүлээн авагчид</label>
+                            <div onclick="document.getElementById('recipientListModal').classList.toggle('hidden')" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-4 py-2.5 text-sm font-semibold text-slate-700 cursor-pointer flex justify-between items-center hover:border-indigo-300 transition"><span>Сонгох...</span><i class="fas fa-chevron-down text-slate-400 text-xs"></i></div>
+                            <div id="recipientListModal" class="hidden absolute top-full mt-1 w-full bg-white border border-slate-200 rounded-xl shadow-xl p-2 space-y-1"><label class="flex items-center gap-3 p-2 hover:bg-slate-50 rounded-lg cursor-pointer"><input type="checkbox" class="rounded text-indigo-600 focus:ring-indigo-500 border-slate-300"><span class="text-sm font-medium text-slate-700">Захирал</span></label>
+                                <label class="flex items-center gap-3 p-2 hover:bg-slate-50 rounded-lg cursor-pointer"><input type="checkbox" class="rounded text-indigo-600 focus:ring-indigo-500 border-slate-300"><span class="text-sm font-medium text-slate-700">Менежер</span></label>
+                                <label class="flex items-center gap-3 p-2 hover:bg-slate-50 rounded-lg cursor-pointer"><input type="checkbox" class="rounded text-indigo-600 focus:ring-indigo-500 border-slate-300" checked><span class="text-sm font-medium text-slate-700">Багш нар</span></label>
+                                <label class="flex items-center gap-3 p-2 hover:bg-slate-50 rounded-lg cursor-pointer"><input type="checkbox" class="rounded text-indigo-600 focus:ring-indigo-500 border-slate-300"><span class="text-sm font-medium text-slate-700">Ажилчид</span></label>
+                            </div>
+                        </div>
+                        <div class="space-y-1 relative group z-10"><label class="text-xs font-bold text-slate-500 uppercase">Анги сонгох</label>
+                            <div onclick="document.getElementById('classListModal').classList.toggle('hidden')" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-4 py-2.5 text-sm font-semibold text-slate-700 cursor-pointer flex justify-between items-center hover:border-indigo-300 transition"><span>Ангиуд сонгох...</span><i class="fas fa-chevron-down text-slate-400 text-xs"></i></div>
+                            <div id="classListModal" class="hidden absolute top-full mt-1 w-full bg-white border border-slate-200 rounded-xl shadow-xl p-2 max-h-48 overflow-y-auto custom-scroll"><label class="flex items-center gap-3 p-2 hover:bg-slate-50 rounded-lg cursor-pointer border-b border-slate-50 last:border-0"><input type="checkbox" class="rounded text-indigo-600 focus:ring-indigo-500 border-slate-300"><span class="text-sm font-medium text-slate-700">Бүгд</span></label>
+                                <label class="flex items-center gap-3 p-2 hover:bg-slate-50 rounded-lg cursor-pointer"><input type="checkbox" class="rounded text-indigo-600 focus:ring-indigo-500 border-slate-300"><span class="text-sm font-medium text-slate-700">6A</span></label>
+                                <label class="flex items-center gap-3 p-2 hover:bg-slate-50 rounded-lg cursor-pointer"><input type="checkbox" class="rounded text-indigo-600 focus:ring-indigo-500 border-slate-300"><span class="text-sm font-medium text-slate-700">6Б</span></label>
+                                <label class="flex items-center gap-3 p-2 hover:bg-slate-50 rounded-lg cursor-pointer"><input type="checkbox" class="rounded text-indigo-600 focus:ring-indigo-500 border-slate-300"><span class="text-sm font-medium text-slate-700">7A</span></label>
+                                <label class="flex items-center gap-3 p-2 hover:bg-slate-50 rounded-lg cursor-pointer"><input type="checkbox" class="rounded text-indigo-600 focus:ring-indigo-500 border-slate-300"><span class="text-sm font-medium text-slate-700">7Б</span></label>
+                                <label class="flex items-center gap-3 p-2 hover:bg-slate-50 rounded-lg cursor-pointer"><input type="checkbox" class="rounded text-indigo-600 focus:ring-indigo-500 border-slate-300"><span class="text-sm font-medium text-slate-700">8A</span></label>
+                                <label class="flex items-center gap-3 p-2 hover:bg-slate-50 rounded-lg cursor-pointer"><input type="checkbox" class="rounded text-indigo-600 focus:ring-indigo-500 border-slate-300"><span class="text-sm font-medium text-slate-700">12A</span></label>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-4"><label class="cursor-pointer group h-24"><div class="h-full border-2 border-dashed border-slate-300 rounded-xl flex flex-col items-center justify-center group-hover:border-indigo-400 group-hover:bg-indigo-50 transition"><i class="fas fa-paperclip text-slate-400 group-hover:text-indigo-500 text-xl mb-1"></i><p class="text-xs text-slate-500 font-medium">Файл</p></div><input type="file" class="hidden"></label>
+                            <label class="cursor-pointer group h-24">
+                <div class="h-full border-2 border-dashed border-slate-300 rounded-xl flex flex-col items-center justify-center group-hover:border-indigo-400 group-hover:bg-indigo-50 transition"><i class="far fa-image text-slate-400 group-hover:text-indigo-500 text-xl mb-1"></i>
+                    <p class="text-xs text-slate-500 font-medium">Зураг</p>
+                </div><input type="file" class="hidden"></label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex justify-end gap-3"><button onclick="closeCreateNewsModal()" class="px-5 py-2.5 rounded-xl border border-slate-200 text-slate-600 font-bold text-sm hover:bg-white transition">Цуцлах</button><button onclick="submitNews()" class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white font-bold text-sm shadow-lg shadow-indigo-200 hover:bg-indigo-700 hover:scale-105 transition">Нийтлэх</button></div>
+        </div>
+    </div>
+    <div id="newsDetailModal" class="fixed inset-0 z-50 hidden flex items-center justify-center">
+        <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onclick="closeNewsDetail()"></div>
+        <div class="relative w-full max-w-lg bg-white rounded-3xl shadow-2xl overflow-hidden transform scale-95 transition-all duration-300 mx-4 flex flex-col max-h-[85vh]">
+            <div class="relative h-40 bg-indigo-600 overflow-hidden shrink-0">
+                <div class="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-30"></div>
+                <div class="absolute bottom-0 left-0 w-full h-24 bg-gradient-to-t from-black/60 to-transparent"></div><button onclick="closeNewsDetail()" class="absolute top-4 right-4 bg-black/20 hover:bg-black/40 text-white rounded-full w-8 h-8 flex items-center justify-center transition backdrop-blur-md z-10"><i class="fas fa-times"></i></button>
+                <div class="absolute bottom-4 left-6 right-6 text-white"><span id="news-detail-category" class="inline-block px-2 py-0.5 bg-white/20 backdrop-blur-md rounded text-[10px] font-bold uppercase mb-2">Ангилал</span>
+                    <h2 id="news-detail-title" class="text-xl font-bold leading-tight">Гарчиг</h2>
+                </div>
+            </div>
+            <div class="p-6 overflow-y-auto custom-scroll">
+                <div class="flex items-center gap-2 text-xs text-slate-400 mb-4 border-b border-slate-100 pb-4"><i class="far fa-calendar-alt"></i> <span id="news-detail-date">Огноо</span><span class="mx-1">•</span><i class="far fa-user"></i> <span>Администратор</span></div>
+                <div id="news-detail-content" class="text-sm text-slate-600 leading-relaxed space-y-4"></div>
+            </div>
+            <div class="p-4 border-t border-slate-100 bg-slate-50 text-right shrink-0"><button onclick="closeNewsDetail()" class="px-5 py-2 bg-white border border-slate-200 text-slate-600 font-bold rounded-lg text-sm hover:bg-slate-100 transition">Хаах</button></div>
+        </div>
+    </div>
+    <div id="attendanceModal" class="fixed inset-0 z-50 hidden">
+        <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onclick="closeModal()"></div>
+        <div class="relative w-full max-w-md mx-auto mt-20 bg-white rounded-2xl shadow-2xl overflow-hidden transform scale-100 transition-transform">
+            <div class="bg-gradient-to-r from-indigo-600 to-purple-600 p-5 flex justify-between items-center text-white">
+                <h3 class="font-bold text-lg"><i class="fas fa-check-circle mr-2"></i> Ирц бүртгэх</h3><button onclick="closeModal()" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center transition"><i class="fas fa-times"></i></button></div>
+            <div class="p-5 bg-slate-50 border-b border-slate-200">
+                <div class="flex gap-4">
+                    <div class="flex-1 bg-white p-3 rounded-xl border border-slate-200 text-center shadow-sm">
+                        <p class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Анги</p>
+                        <p class="text-xl font-extrabold text-indigo-600 mt-1" id="modalClass">6A</p>
+                    </div>
+                    <div class="flex-1 bg-white p-3 rounded-xl border border-slate-200 text-center shadow-sm">
+                        <p class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Огноо</p>
+                        <p class="text-sm font-bold text-slate-700 mt-1.5" id="modalDate">--</p>
+                    </div>
+                </div>
+            </div>
+            <div class="max-h-72 overflow-y-auto custom-scroll p-2 space-y-1 bg-white" id="studentListContainer"></div>
+            <div class="p-4 bg-slate-50 border-t border-slate-200"><button onclick="saveAttendance()" class="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold shadow-lg shadow-indigo-200 transition transform active:scale-95">Хадгалах</button></div>
+        </div>
+    </div>
+    <div id="addTaskModal" class="fixed inset-0 z-50 hidden flex items-center justify-center">
+        <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onclick="closeAddTaskModal()"></div>
+        <div class="relative w-full max-w-sm bg-white rounded-2xl shadow-2xl overflow-hidden p-6 mx-4 transform scale-100">
+            <h3 class="font-bold text-lg text-slate-800 mb-4">Ажил нэмэх</h3><input type="text" id="newTaskInput" placeholder="Ажлын нэр..." class="w-full bg-slate-50 border border-slate-200 rounded-lg px-4 py-3 text-sm mb-3 focus:ring-2 focus:ring-indigo-100 focus:border-indigo-300 outline-none">
+            <div class="flex justify-end gap-3"><button onclick="closeAddTaskModal()" class="px-4 py-2 rounded-lg text-slate-500 font-bold text-sm hover:bg-slate-50">Болих</button><button onclick="addNewTask()" class="px-4 py-2 rounded-lg bg-indigo-600 text-white font-bold text-sm hover:bg-indigo-700">Нэмэх</button></div>
+        </div>
+    </div>
+
+    <script>
+        const data = {
+            lessons: [{
+                id: 101,
+                class: "6A",
+                subject: "Математик",
+                topic: "Алгебр үндэс",
+                datetime: "2025-12-11T08:00:00",
+                room: "305"
+            }, {
+                id: 102,
+                class: "7B",
+                subject: "Математик",
+                topic: "Геометр",
+                datetime: "2025-12-11T08:45:00",
+                room: "305"
+            }, {
+                id: 103,
+                class: "6Б",
+                subject: "Математик",
+                topic: "Давтлага",
+                datetime: "2025-12-11T09:30:00",
+                room: "305"
+            }],
+            classLessons: [{
+                id: 201,
+                class: "6A",
+                subject: "Англи хэл",
+                topic: "Present Simple",
+                datetime: "2025-12-11T08:00:00",
+                room: "201"
+            }, {
+                id: 202,
+                class: "6A",
+                subject: "Түүх",
+                topic: "Монголын эзэнт гүрэн",
+                datetime: "2025-12-11T08:45:00",
+                room: "102"
+            }],
+            myScheduledLessons: [{
+                no: 1,
+                subject: "Түүх (Заавал)",
+                group: "6Б",
+                students: 26,
+                total: 15,
+                attended: 14,
+                note: "0%",
+                record: "0(0%)"
+            }, {
+                no: 2,
+                subject: "Монголын түүх",
+                group: "11Б",
+                students: 20,
+                total: 17,
+                attended: 15,
+                note: "0%",
+                record: "0(0%)"
+            }],
+            news: [{
+                id: 1,
+                title: "Багш нарын зөвлөгөөн",
+                date: "Өнөөдөр, 10:00",
+                category: "Чухал",
+                color: "border-indigo-500",
+                iconColor: "bg-indigo-100 text-indigo-600",
+                summary: "3-р улирлын үйл ажиллагааны төлөвлөгөөг танилцуулах хурал.",
+                content: "<p>Багш нарын хурал урлагийн зааланд болно. Ирц бүртгэнэ.</p>"
+            }, {
+                id: 2,
+                title: "Ирцийн мэдээ ирүүлэх",
+                date: "Өчигдөр",
+                category: "Анхааруулга",
+                color: "border-orange-400",
+                iconColor: "bg-orange-100 text-orange-500",
+                summary: "7 хоногийн ирцийн мэдээг нягтлан илгээнэ үү.",
+                content: "<p>Анги удирдсан багш нар анхаарна уу.</p>"
+            }],
+            todos: [{
+                id: 1,
+                text: "6A дүн оруулах",
+                subtext: "Өнөөдөр дуусна",
+                checked: false,
+                important: true
+            }, {
+                id: 2,
+                text: "Хичээлийн хөтөлбөр батлуулах",
+                subtext: "Маргааш 14:00",
+                checked: false,
+                important: false
+            }, {
+                id: 3,
+                text: "Эцэг эхийн хурал",
+                subtext: "Дууссан",
+                checked: true,
+                important: false
+            }]
+        };
+
+        function showPage(pageId) {
+            document.querySelectorAll('.page-section').forEach(el => {
+                el.classList.remove('active');
+            });
+            if (pageId === 'dashboard') {
+                document.getElementById('dashboard-view').classList.add('active');
+            } else if (pageId === 'profile') {
+                document.getElementById('profile-view').classList.add('active');
+            } else if (pageId === 'class-detail') {
+                document.getElementById('class-detail-view').classList.add('active');
+                populateClassStudents();
+            }
+        }
+
+        function toggleProfileDropdown() {
+            const dropdown = document.getElementById('profileDropdown');
+            if (dropdown.classList.contains('dropdown-active')) {
+                dropdown.classList.remove('dropdown-active');
+            } else {
+                dropdown.classList.add('dropdown-active');
+            }
+        }
+        window.addEventListener('click', function(e) {
+            const dropdown = document.getElementById('profileDropdown');
+            const button = e.target.closest('.group');
+            if (!button && !e.target.closest('#profileDropdown') && dropdown.classList.contains('dropdown-active')) {
+                dropdown.classList.remove('dropdown-active');
+            }
+        });
+
+        function openClassDetail(className) {
+            showPage('class-detail');
+        }
+
+        function switchClassTab(tabName) {
+            document.querySelectorAll('.class-tab').forEach(t => {
+                t.classList.remove('text-indigo-600', 'border-indigo-600');
+                t.classList.add('text-slate-500', 'border-transparent');
+            });
+            document.getElementById(`tab-${tabName}`).classList.add('text-indigo-600', 'border-indigo-600');
+            document.getElementById(`tab-${tabName}`).classList.remove('text-slate-500', 'border-transparent');
+            document.querySelectorAll('.class-content').forEach(c => c.classList.add('hidden'));
+            document.getElementById(`content-${tabName}`).classList.remove('hidden');
+        }
+
+        function populateClassStudents() {
+            const tbody = document.getElementById('class-students-body');
+            if (!tbody) return;
+
+            // 1. Өгөгдөл (Таны ирүүлсэн загвараар 32 сурагч үүсгэх)
+            const students = [];
+            const sampleNames = ["Азбилэг", "Тэмүүлэн", "Энхжин", "Билгүүн", "Номин", "Төгөлдөр", "Ану", "Болд"];
+            const sampleFirstNames = ["Адъяадорж", "Бат-Эрдэнэ", "Гантулга", "Мөнх-Очир", "Цэцэг", "Хүслэн", "Золбоо"];
+
+            for (let i = 1; i <= 32; i++) {
+                students.push({
+                    lastName: sampleNames[i % sampleNames.length],
+                    firstName: sampleFirstNames[i % sampleFirstNames.length],
+                    id: (90000003680000 + i).toString(),
+                    gender: i % 3 === 0 ? "Эмэгтэй" : "Эрэгтэй",
+                    lastNameMn: "ᠠᠵᠠᠪᠢᠯᠢᠭ᠌", // Жишээ монгол бичиг
+                    firstNameMn: "ᠠᠳᠢᠶᠠᠳᠣᠷᠵᠢ",
+                    medleUser: `student${i}.74@medle.mn`,
+                    medlePass: `lpAO${Math.floor(1000 + Math.random() * 9000)}`
+                });
+            }
+
+            // 2. Хүснэгтийн HTML үүсгэх
+            tbody.innerHTML = students.map((s, idx) => `
+        <tr class="hover:bg-slate-50 transition border-b border-slate-50 group">
+            <td class="px-4 py-3">
+                <div class="flex items-center gap-3">
+                    <span class="text-[10px] font-bold text-slate-300 w-4">${idx + 1}</span>
+                    <div class="flex flex-col">
+                        <span class="font-bold text-slate-800 text-sm">${s.lastName} ${s.firstName}</span>
+                        <span class="text-[10px] text-slate-400">ID: ${s.id}</span>
+                    </div>
+                </div>
+            </td>
+            <td class="px-4 py-3">
+                <div class="flex flex-col text-[12px] text-indigo-500 leading-tight">
+                    <span>${s.lastNameMn}</span>
+                    <span>${s.firstNameMn}</span>
+                </div>
+            </td>
+            <td class="px-4 py-3 text-center">
+                <span class="px-2 py-0.5 rounded text-[10px] font-bold ${s.gender === 'Эрэгтэй' ? 'bg-blue-50 text-blue-500' : 'bg-rose-50 text-rose-500'}">
+                    ${s.gender}
+                </span>
+            </td>
+            <td class="px-4 py-3">
+                <div class="flex items-center gap-2 bg-slate-100/50 px-2 py-1 rounded-lg border border-slate-200 group-hover:bg-white transition-colors">
+                    <i class="far fa-envelope text-[10px] text-slate-400"></i>
+                    <span class="text-[11px] text-slate-600 truncate max-w-[150px]">${s.medleUser}</span>
+                </div>
+            </td>
+            <td class="px-4 py-3">
+                <div class="flex items-center gap-2 font-mono text-[11px] text-emerald-600">
+                    <i class="fas fa-lock text-[9px] opacity-30"></i>
+                    <span>${s.medlePass}</span>
+                </div>
+            </td>
+            <td class="px-4 py-3 text-center">
+                <button class="w-8 h-8 rounded-lg hover:bg-white hover:shadow-sm text-slate-300 hover:text-indigo-600 transition-all">
+                    <i class="fas fa-ellipsis-h text-xs"></i>
+                </button>
+            </td>
+        </tr>
+    `).join('');
+        }
+
+        function toggleGradeView(viewType) {
+            const gridView = document.getElementById('grades-grid-view');
+            const tableView = document.getElementById('grades-table-view');
+            const btnList = document.getElementById('btn-grade-list');
+            const btnTable = document.getElementById('btn-grade-table');
+            const activeClass = ['bg-indigo-50', 'text-indigo-600'];
+            const inactiveClass = ['text-slate-500', 'hover:text-slate-700', 'bg-transparent'];
+
+            if (viewType === 'list') {
+                gridView.classList.remove('hidden');
+                tableView.classList.add('hidden');
+                btnList.classList.add(...activeClass);
+                btnList.classList.remove(...inactiveClass);
+                btnTable.classList.remove(...activeClass);
+                btnTable.classList.add(...inactiveClass);
+            } else {
+                gridView.classList.add('hidden');
+                tableView.classList.remove('hidden');
+                btnTable.classList.add(...activeClass);
+                btnTable.classList.remove(...inactiveClass);
+                btnList.classList.remove(...activeClass);
+                btnList.classList.add(...inactiveClass);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            updateTime();
+            setInterval(updateTime, 1000);
+            renderSchedule();
+            renderMyLessonsTable();
+            renderNewsWidget();
+            renderTodoList();
+        });
+
+        function updateTime() {
+            const now = new Date();
+            const months = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"];
+            const days = ["Ням", "Даваа", "Мяг", "Лха", "Пүр", "Баа", "Бям"];
+            document.getElementById('current-full-date').innerText = `${now.getFullYear()} оны ${months[now.getMonth()]} сарын ${now.getDate()}, ${days[now.getDay()]}`;
+        }
+
+        function renderNewsWidget() {
+            const container = document.getElementById('news-list-container');
+            container.innerHTML = data.news.map(item => `<div onclick="openNewsDetail(${item.id})" class="relative pl-4 border-l-4 ${item.color} cursor-pointer group p-2 hover:bg-slate-50 rounded-r-lg transition"><p class="text-xs text-slate-400 mb-0.5 flex justify-between"><span>${item.date}</span><span class="text-[9px] font-bold uppercase ${item.color.replace('border', 'text')}">${item.category}</span></p><h4 class="text-sm font-bold text-slate-700 leading-tight mb-1 group-hover:text-indigo-600 transition">${item.title}</h4><p class="text-xs text-slate-500 line-clamp-2">${item.summary}</p></div>`).join('');
+        }
+
+        function openCreateNewsModal() {
+            const modal = document.getElementById('createNewsModal');
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                modal.children[1].classList.remove('scale-95');
+                modal.children[1].classList.add('scale-100');
+            }, 10);
+        }
+
+        function closeCreateNewsModal() {
+            const modal = document.getElementById('createNewsModal');
+            modal.children[1].classList.remove('scale-100');
+            modal.children[1].classList.add('scale-95');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                document.getElementById('recipientListModal').classList.add('hidden');
+                document.getElementById('classListModal').classList.add('hidden');
+            }, 200);
+        }
+
+        // 1. Дүнгийн өгөгдөл
+        const gradeData = {
+            "МХЛ 11101": [{
+                name: "Азбилэг Адъяадорж",
+                g1: 90,
+                g2: 100,
+                g3: 85,
+                g4: 95
+            }, {
+                name: "Нямцэцэг Жавхаасайхан",
+                g1: 85,
+                g2: 80,
+                g3: 80,
+                g4: 75
+            }, {
+                name: "Отгонсамбуу Гансувд",
+                g1: 85,
+                g2: 95,
+                g3: 80,
+                g4: 80
+            }, {
+                name: "Анхбаяр Мөнх-Од",
+                g1: 100,
+                g2: 100,
+                g3: 95,
+                g4: 90
+            }, {
+                name: "Мөнх-Эрдэнэ Мөнх-Очир",
+                g1: 80,
+                g2: 80,
+                g3: 80,
+                g4: 75
+            }],
+            "МАТ 11101": [], // Хоосон дүн
+            "АНГ 11101": [{
+                name: "Азбилэг Адъяадорж",
+                g1: 95,
+                g2: 90,
+                g3: 92,
+                g4: 88
+            }]
+        };
+
+        const subjects = [{
+            name: "Монгол хэл 4",
+            code: "МХЛ 11101",
+            type: "Заавал"
+        }, {
+            name: "Математик 4",
+            code: "МАТ 11101",
+            type: "Заавал"
+        }, {
+            name: "Англи хэл 4",
+            code: "АНГ 11101",
+            type: "Заавал"
+        }, {
+            name: "Хүн ба нийгэм",
+            code: "ХБН 11101",
+            type: "Заавал"
+        }, {
+            name: "Хүн ба байгаль",
+            code: "ХББ 11101",
+            type: "Заавал"
+        }, {
+            name: "Хөгжим 4",
+            code: "ХӨГ 11101",
+            type: "Сонгон"
+        }, {
+            name: "Биеийн тамир",
+            code: "БТ 11101",
+            type: "Заавал"
+        }, {
+            name: "Дүрслэх урлаг",
+            code: "ДУ 11101",
+            type: "Заавал"
+        }];
+
+        // 2. Картуудыг зурах функц
+        function renderSubjectCards() {
+            const grid = document.getElementById('subject-cards-grid');
+            if (!grid) return;
+
+            grid.innerHTML = subjects.map(s => `
+        <div onclick="showGradeDetail('${s.code}', '${s.name}')" 
+             class="min-w-[180px] bg-white border-2 border-slate-100 p-5 rounded-[24px] cursor-pointer hover:border-indigo-500 hover:shadow-lg transition-all group active:scale-95 snap-start">
+            <p class="text-[9px] font-black uppercase tracking-[0.1em] text-slate-400 group-hover:text-indigo-500 mb-1.5">${s.type}</p>
+            <h5 class="text-xs font-black text-slate-800 leading-tight mb-3">${s.name}</h5>
+            <p class="text-[10px] text-slate-400 font-mono bg-slate-50 px-2 py-1 rounded-lg inline-block group-hover:bg-indigo-50 group-hover:text-indigo-600 transition-colors">${s.code}</p>
+        </div>
+    `).join('');
+        }
+
+        // 3. Дүнгийн дэлгэрэнгүйг харуулах функц
+        function showGradeDetail(code, name) {
+            const container = document.getElementById('grade-detail-container');
+            const students = gradeData[code] || [];
+
+            if (students.length === 0) {
+                container.innerHTML = `
+            <div class="flex flex-col items-center justify-center h-[450px] text-center p-8">
+                <div class="w-20 h-20 bg-orange-50 rounded-full flex items-center justify-center mb-6">
+                    <i class="fas fa-exclamation-triangle text-orange-500 text-3xl"></i>
+                </div>
+                <h3 class="text-xl font-black text-slate-800 mb-2">${name}</h3>
+                <p class="text-slate-400 max-w-xs text-sm leading-relaxed tracking-tight">Уучлаарай, энэ хичээлийн дүнгийн мэдээлэл одоогоор системд бүртгэгдээгүй байна.</p>
+            </div>`;
+                return;
+            }
+
+            container.innerHTML = `
+        <div class="p-8 border-b border-slate-100 bg-slate-50/30 flex justify-between items-center">
+            <div>
+                <h3 class="text-lg font-black text-slate-800 tracking-tight">${name}</h3>
+                <p class="text-[10px] font-bold text-indigo-500 uppercase tracking-widest mt-1">${code} • Дүнгийн жагсаалт</p>
+            </div>
+            <button class="px-5 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 transition-all shadow-sm">
+                <i class="fas fa-file-download mr-2"></i> Тайлан
+            </button>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left">
+                <thead class="text-[10px] text-slate-400 font-black uppercase tracking-wider bg-slate-50/50 border-b border-slate-100">
+                    <tr>
+                        <th class="px-8 py-5 w-12">№</th>
+                        <th class="px-8 py-5 min-w-[200px]">Овог нэр</th>
+                        <th class="px-4 py-5 text-center leading-tight">Гол санааг<br>ойлгох /100/</th>
+                        <th class="px-4 py-5 text-center leading-tight">Сэтгэгдэл<br>илэрхийлэх /100/</th>
+                        <th class="px-4 py-5 text-center leading-tight">Номын<br>танилцуулга /100/</th>
+                        <th class="px-4 py-5 text-center leading-tight">Балархай эгшгийн<br>үрэг /100/</th>
+                        <th class="px-8 py-5 text-center">Дундаж</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-50">
+                    ${students.map((s, idx) => `
+                        <tr class="hover:bg-slate-50/50 transition-colors">
+                            <td class="px-8 py-5 text-slate-400 font-bold">${idx + 1}</td>
+                            <td class="px-8 py-5 font-bold text-slate-700">${s.name}</td>
+                            <td class="px-4 py-5 text-center text-slate-600 font-medium">${s.g1}</td>
+                            <td class="px-4 py-5 text-center text-slate-600 font-medium">${s.g2}</td>
+                            <td class="px-4 py-5 text-center text-slate-600 font-medium">${s.g3}</td>
+                            <td class="px-4 py-5 text-center text-slate-600 font-medium">${s.g4}</td>
+                            <td class="px-8 py-5 text-center">
+                                <span class="px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-600 font-black text-xs">
+                                    ${((s.g1 + s.g2 + s.g3 + s.g4) / 4).toFixed(1)}%
+                                </span>
+                            </td>
+                        </tr>
+                    `).join('')}
+                </tbody>
+            </table>
+        </div>`;
+}
+
+// 4.DOMContentLoaded-д нэмж дуудах
+document.addEventListener('DOMContentLoaded', () => {
+    // Таны бусад функцүүд:
+    renderSubjectCards(); // Хичээлийн картуудыг ачаална
+});
+        function submitNews() {
+            const title = document.getElementById('newsTitle').value;
+            const content = document.getElementById('newsContent').value;
+            const category = document.getElementById('newsCategory').value;
+            if (!title) {
+                alert('Гарчиг оруулна уу');
+                return;
+            }
+            let color = 'border-indigo-500';
+            if (category === 'Анхааруулга') color = 'border-orange-400';
+            if (category === 'Мэдээлэл') color = 'border-green-400';
+            data.news.unshift({
+                id: Date.now(),
+                title: title,
+                date: "Дөнгөж сая",
+                category: category,
+                color: color,
+                summary: content.substring(0, 50) + "...",
+                content: `<p>${content}</p>`
+            });
+            renderNewsWidget();
+            closeCreateNewsModal();
+            document.getElementById('newsTitle').value = '';
+            document.getElementById('newsContent').value = '';
+        }
+
+        function openNewsDetail(id) {
+            const item = data.news.find(n => n.id === id);
+            if (!item) return;
+            document.getElementById('news-detail-title').innerText = item.title;
+            document.getElementById('news-detail-date').innerText = item.date;
+            document.getElementById('news-detail-category').innerText = item.category;
+            document.getElementById('news-detail-content').innerHTML = item.content;
+            const modal = document.getElementById('newsDetailModal');
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                modal.children[1].classList.remove('scale-95', 'opacity-0');
+                modal.children[1].classList.add('scale-100', 'opacity-100');
+            }, 10);
+        }
+
+        function closeNewsDetail() {
+            const modal = document.getElementById('newsDetailModal');
+            modal.children[1].classList.remove('scale-100', 'opacity-100');
+            modal.children[1].classList.add('scale-95', 'opacity-0');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 300);
+        }
+
+        function renderTodoList() {
+            const container = document.getElementById('todo-list-container');
+            container.innerHTML = data.todos.map(todo => `<label class="flex items-start gap-3 p-3 ${todo.checked ? 'bg-white opacity-60' : 'bg-slate-50'} rounded-xl border border-slate-100 cursor-pointer hover:border-indigo-200 transition group select-none"><input type="checkbox" onchange="toggleTodo(${todo.id})" class="mt-1 w-4 h-4 text-indigo-600 rounded border-slate-300 focus:ring-indigo-500 cursor-pointer" ${todo.checked ? 'checked' : ''}><div><p class="font-bold text-sm text-slate-700 ${todo.checked ? 'line-through' : 'group-hover:text-indigo-700 transition'}">${todo.text}</p>${todo.important && !todo.checked ? '<p class="text-xs text-red-500 font-medium mt-0.5"><i class="far fa-clock mr-1"></i> Чухал</p>' : `<p class="text-xs text-slate-400 mt-0.5">${todo.subtext}</p>`}</div></label>`).join('');
+        }
+        function toggleTodo(id) { const todo = data.todos.find(t => t.id === id); if(todo) { todo.checked = !todo.checked; renderTodoList(); } }
+        function openAddTaskModal() { document.getElementById('addTaskModal').classList.remove('hidden'); document.getElementById('newTaskInput').focus(); }
+        function closeAddTaskModal() { document.getElementById('addTaskModal').classList.add('hidden'); }
+        function addNewTask() { const text = document.getElementById('newTaskInput').value; if(text) { data.todos.unshift({ id: Date.now(), text: text, subtext: "Шинэ", checked: false, important: false }); renderTodoList(); document.getElementById('newTaskInput').value = ''; closeAddTaskModal(); } }
+
+
+        function openAttendanceModal(id) {
+            const l = data.lessons.find(x => x.id === id); if (!l) return;
+            document.getElementById('modalClass').innerText = l.class; document.getElementById('modalDate').innerText = new Date(l.datetime).toLocaleDateString();
+            const list = document.getElementById('studentListContainer'); list.innerHTML = '';
+            for (let i = 1; i <= 20; i++) { list.innerHTML += `<div class="flex items-center justify-between p-3 rounded-xl hover:bg-indigo-50 border border-transparent hover:border-indigo-100 transition cursor-pointer group select-none"><div class="flex items-center gap-3"><div class="h-8 w-8 rounded-full bg-slate-200 text-slate-600 group-hover:bg-indigo-600 group-hover:text-white flex items-center justify-center font-bold text-xs transition">${i}</div><span class="text-sm font-bold text-slate-700">Сурагч ${i}</span></div><input type="checkbox" class="w-5 h-5 text-indigo-600 rounded focus:ring-indigo-500 border-slate-300 cursor-pointer"></div>`; }
+            document.getElementById('attendanceModal').classList.remove('hidden');
+        }
+        function closeModal() { document.getElementById('attendanceModal').classList.add('hidden'); }
+        function saveAttendance() { closeModal(); }
+
+// Хуваарь зурах функц
+function renderSchedule() {
+    // 1. Календарийн хэсэг
+    const days = [
+        {d:'Ням', n:19}, {d:'Дав', n:20}, {d:'Мяг', n:21}, 
+        {d:'Лха', n:22, active:true}, 
+        {d:'Пүр', n:23}, {d:'Баа', n:24}, {d:'Бям', n:25}
+    ];
+    
+    const calendarEl = document.getElementById('calendar-strip');
+    if (calendarEl) {
+        calendarEl.innerHTML = days.map(d => `
+            <div class="flex flex-col items-center gap-3 group cursor-pointer flex-1">
+                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-tighter">${d.d}</span>
+                <div class="w-11 h-14 flex items-center justify-center rounded-2xl text-base font-bold transition-all duration-300 
+                    ${d.active ? 'bg-cyan-50/50 text-slate-700 ring-1 ring-cyan-100 shadow-inner' : 'text-slate-700 hover:bg-slate-50'}">
+                    ${d.n}
+                </div>
+            </div>
+        `).join('');
+    }
+
+    const colors = [
+        { bg: 'bg-[#f3f0ff]', accent: 'bg-[#e5deff]' }, // Нила ягаан
+        { bg: 'bg-[#fff9db]', accent: 'bg-[#fff3bf]' }, // Шар
+        { bg: 'bg-[#e3faff]', accent: 'bg-[#c5f6fa]' }  // Цэнхэр
+    ];
+
+    // 2. Багшийн хичээлийн жагсаалт
+    const teacherListEl = document.getElementById('schedule-list-teacher');
+    if (teacherListEl) {
+        teacherListEl.innerHTML = data.lessons.map((l, index) => {
+            const color = colors[index % colors.length];
+            const timeStr = new Date(l.datetime).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit', hour12: false});
+            return `
+            <div onclick="openAttendanceModal(${l.id})" class="${color.bg} rounded-[24px] p-5 flex items-center gap-5 border border-white transition-all hover:shadow-md cursor-pointer">
+                <div class="w-16 shrink-0"><span class="text-sm font-black text-slate-600 tracking-tight">${timeStr}</span></div>
+                <div class="w-px h-8 ${color.accent}"></div>
+                <div class="flex flex-col overflow-hidden">
+                    <span class="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider mb-0.5">${l.class} Бүлэг</span>
+                    <h5 class="text-sm font-bold text-slate-800 leading-tight truncate">${l.subject}</h5>
+                </div>
+            </div>`;
+        }).join('');
+    }
+
+    // 3. Даасан ангийн хуваарь
+    const classListEl = document.getElementById('schedule-list-class');
+    if (classListEl) {
+        classListEl.innerHTML = data.classLessons.map((l, index) => {
+            const timeStr = new Date(l.datetime).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit', hour12: false});
+            return `
+            <div class="bg-slate-50 border border-slate-100 rounded-[24px] p-5 flex items-center gap-5 hover:bg-white hover:shadow-sm transition-all group">
+                <div class="w-16 shrink-0"><span class="text-sm font-bold text-slate-400 group-hover:text-slate-600 transition-colors">${timeStr}</span></div>
+                <div class="w-px h-8 bg-slate-200"></div>
+                <div class="flex flex-col">
+                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-0.5">${l.room} Тоот</span>
+                    <h5 class="text-sm font-bold text-slate-700">${l.subject}</h5>
+                </div>
+            </div>`;
+        }).join('');
+    }
+}
+
+// Бусад хүснэгт болон мэдээллүүдийг зурах функцүүд
+function renderMyLessonsTable() {
+    const tableBody = document.getElementById('my-lessons-table');
+    if (tableBody) {
+        tableBody.innerHTML = data.myScheduledLessons.map(row => `
+            <tr class="hover:bg-indigo-50/30 transition group border-b border-slate-50 last:border-0">
+                <td class="px-3 py-3 text-center font-bold text-slate-400 text-xs">${row.no}</td>
+                <td class="px-3 py-3 font-bold text-slate-700 group-hover:text-indigo-600 transition whitespace-nowrap">${row.subject}</td>
+                <td class="px-3 py-3 text-center"><span class="bg-slate-100 text-slate-600 font-bold px-1.5 py-0.5 rounded text-[10px] border border-slate-200">${row.group}</span></td>
+                <td class="px-3 py-3 text-center font-bold text-slate-600 text-xs hidden sm:table-cell">${row.students}</td>
+                <td class="px-3 py-3 text-center font-bold text-indigo-600 text-xs">${row.attended}</td>
+                <td class="px-3 py-3 text-center text-xs text-slate-400 hidden md:table-cell">${row.note}</td>
+                <td class="px-3 py-3 text-center text-xs text-slate-400">${row.record}</td>
+            </tr>
+        `).join('');
+    }
+}
+
+function renderNewsWidget() {
+    const container = document.getElementById('news-list-container');
+    if (container) {
+        container.innerHTML = data.news.map(item => `
+            <div onclick="openNewsDetail(${item.id})" class="relative pl-4 border-l-4 ${item.color} cursor-pointer group p-2 hover:bg-slate-50 rounded-r-lg transition">
+                <p class="text-xs text-slate-400 mb-0.5 flex justify-between"><span>${item.date}</span><span class="text-[9px] font-bold uppercase ${item.color.replace('border', 'text')}">${item.category}</span></p>
+                <h4 class="text-sm font-bold text-slate-700 leading-tight mb-1 group-hover:text-indigo-600 transition">${item.title}</h4>
+                <p class="text-xs text-slate-500 line-clamp-2">${item.summary}</p>
+            </div>
+        `).join('');
+    }
+}
+
+// Хуудас ачаалагдах үед бүх функцийг дуудах
+document.addEventListener('DOMContentLoaded', () => {
+    updateTime();
+    setInterval(updateTime, 1000);
+    
+    // БҮХ ФУНКЦҮҮДЭЭ ЭНД ДУУДАХ ЁСТОЙ
+    renderSchedule(); 
+    renderMyLessonsTable();
+    renderNewsWidget();
+    renderTodoList();
+});
+    </script>
+</body>
+
+</html>
